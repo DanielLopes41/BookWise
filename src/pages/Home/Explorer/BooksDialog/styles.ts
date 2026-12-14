@@ -5,34 +5,41 @@ import { Nunito } from 'next/font/google'
 export const Overlay = styled(Dialog.Overlay, {
   position: 'fixed',
   inset: 0,
-  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  backgroundColor: 'rgba(0, 0, 0, 0.6)',
+  zIndex: 40,
 })
 
 const nunito = Nunito({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
 })
+
 export const Content = styled(Dialog.Content, {
   position: 'fixed',
-  top: '0',
+  top: 0,
+  right: 0,
+  zIndex: 50,
   fontFamily: nunito.style.fontFamily,
-  right: '0',
   background: '$gray800',
   padding: '24px',
-  width: 660,
+  width: 'min(660px, 100vw)',
   height: '100vh',
   display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
+  flexDirection: 'column',
+
+  '@media (max-width: 640px)': {
+    padding: '16px',
+  },
 })
+
 export const ContentContainer = styled('div', {
-  width: 630,
-  height: '98%',
-  overflowY: 'scroll',
-  paddingTop: '$7',
-  paddingLeft: '$4',
-  position: 'absolute',
-  marginRight: '8px',
+  width: '100%',
+  height: '100%',
+  overflowY: 'auto',
+  paddingTop: '$8',
+  paddingRight: '$2',
+  position: 'relative',
+
   '&::-webkit-scrollbar': {
     width: '6px',
   },
@@ -48,8 +55,8 @@ export const ContentContainer = styled('div', {
   '> span': {
     display: 'flex',
     justifyContent: 'space-between',
-    width: '90%',
-    margin: '0 auto',
+    width: '100%',
+    paddingInline: '$2',
     p: {
       fontSize: '$sm',
       color: '$gray200',
@@ -64,10 +71,11 @@ export const ContentContainer = styled('div', {
     },
   },
 })
+
 export const CloseButton = styled(Dialog.Close, {
   position: 'absolute',
-  top: '15px',
-  right: '35px',
+  top: '4px',
+  right: '4px',
   border: 'none',
   padding: '$2',
   lineHeight: '0',
@@ -85,11 +93,14 @@ export const CloseButton = styled(Dialog.Close, {
 export const ModalContent = styled('div', {
   display: 'flex',
   alignItems: 'center',
-  padding: '$8 $8',
+  width: '100%',
+  padding: '$6 $2',
 })
+
 export const CommentList = styled('div', {
   display: 'flex',
   flexDirection: 'column',
   gap: '$4',
   marginTop: '$6',
+  paddingBottom: '$6',
 })

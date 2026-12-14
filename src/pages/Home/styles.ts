@@ -1,24 +1,43 @@
 import { styled } from '@stitches/react'
 import * as Dialog from '@radix-ui/react-dialog'
+
 export const HomeContainer = styled('div', {
   display: 'grid',
-  gridTemplateColumns: '1fr 3fr 1fr',
+  gridTemplateColumns: '232px minmax(0, 1fr) 324px',
+  gap: '$8',
   padding: '$4',
-  'overflow-y': 'hidden',
+  maxWidth: '1440px',
+  margin: '0 auto',
+
+  '@media (max-width: 1200px)': {
+    gridTemplateColumns: '232px minmax(0, 1fr)',
+  },
+
+  '@media (max-width: 1024px)': {
+    gridTemplateColumns: '1fr',
+    gap: '$6',
+  },
 })
 
 export const CommentListContainer = styled('div', {
-  marginTop: '3rem',
+  marginTop: '2rem',
   display: 'flex',
   flexDirection: 'column',
+  width: '100%',
+  maxWidth: '640px',
   marginInline: 'auto',
-  gap: '$10',
-  height: '70vh',
+  gap: '$8',
+
+  '@media (max-width: 1024px)': {
+    marginTop: '$4',
+    maxWidth: '100%',
+  },
+
   div: {
     'span:first-child': {
       display: 'flex',
       justifyContent: 'space-between',
-      width: '65%',
+      width: '100%',
       marginInline: 'auto',
       '& button': {
         all: 'unset',
@@ -30,9 +49,7 @@ export const CommentListContainer = styled('div', {
     },
   },
   '> h1': {
-    minWidth: '400px',
-    width: '65%',
-    margin: '0 auto',
+    width: '100%',
     display: 'flex',
     alignItems: 'center',
     gap: '$3',
@@ -52,22 +69,14 @@ export const CommentListContainer = styled('div', {
 export const CommentList = styled('span', {
   gap: '$4',
   display: 'flex',
-  overflowY: 'scroll',
   flexDirection: 'column',
-  paddingBottom: '51rem',
-  '-ms-overflow-style': 'none',
-  'scrollbar-width': 'none',
-
-  '&::-webkit-scrollbar': {
-    display: 'none',
-  },
+  width: '100%',
+  paddingBottom: '$10',
 
   '& > span:first-child': {
-    minWidth: '400px',
     display: 'flex',
     justifyContent: 'space-between',
-    marginInline: 'auto',
-    width: '65%',
+    width: '100%',
     '& > button:last-child': {
       color: '$purple100',
     },
@@ -84,11 +93,18 @@ export const BookListContainer = styled('div', {
   display: 'flex',
   flexDirection: 'column',
   gap: '$4',
-  marginTop: '8rem',
+  marginTop: '5.5rem',
+
+  '@media (max-width: 1200px)': {
+    marginTop: '$4',
+  },
+
   div: {
     img: {
       width: 64,
       height: 94,
+      objectFit: 'cover',
+      borderRadius: '4px',
     },
   },
   'span:first-child': {
@@ -120,13 +136,14 @@ export const BookListContainer = styled('div', {
     },
   },
 })
+
 export const LastReadingContainer = styled('div', {
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
+  alignItems: 'stretch',
+  width: '100%',
   '> span': {
-    minWidth: '400px',
+    width: '100%',
   },
   p: {
     color: '$gray100',
@@ -134,9 +151,10 @@ export const LastReadingContainer = styled('div', {
     alignItems: 'center',
   },
   button: {
-    marginTop: '$6',
+    marginTop: '$4',
   },
 })
+
 export const SeeAllButton = styled('button', {
   all: 'unset !important',
   display: 'flex !important',
@@ -155,11 +173,15 @@ export const SeeAllButton = styled('button', {
     opacity: 1,
   },
 })
+
 export const Trigger = styled(Dialog.Trigger, {
   all: 'unset',
-  width: '65%',
-  minWidth: '400px',
+  width: '100%',
+  display: 'block',
 })
+
 export const BookCardTrigger = styled(Dialog.Trigger, {
   all: 'unset',
+  width: '100%',
+  display: 'block',
 })
