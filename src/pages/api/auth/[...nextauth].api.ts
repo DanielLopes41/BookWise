@@ -13,6 +13,7 @@ export function buildNextAuthOptions(): NextAuthOptions {
       GithubProvider({
         clientId: process.env.GITHUB_ID ?? '',
         clientSecret: process.env.GITHUB_SECRET ?? '',
+        allowDangerousEmailAccountLinking: true,
 
         profile: (profile) => ({
           id: profile.id.toString(),
@@ -24,6 +25,7 @@ export function buildNextAuthOptions(): NextAuthOptions {
       GoogleProvider({
         clientId: process.env.GOOGLE_ID ?? '',
         clientSecret: process.env.GOOGLE_SECRET ?? '',
+        allowDangerousEmailAccountLinking: true,
         authorization: {
           params: {
             prompt: 'consent',
@@ -42,8 +44,15 @@ export function buildNextAuthOptions(): NextAuthOptions {
       }),
     ],
     callbacks: {
-      async signIn({ user }) {
-        return Boolean(user.email)
+      async signIn({ user, account, profile }) {
+        if (!user.email) {
+          return false
+        }
+        if (account?.provider === 'google') {
+          const googleProfile = profile as { email_verified?: boolean }
+          return googleProfile?.email_verified === true
+        }
+        return true
       },
       async session({ session, user }) {
         session.user = {
