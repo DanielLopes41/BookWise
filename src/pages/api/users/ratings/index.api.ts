@@ -11,29 +11,25 @@ export default async function handler(
   if (req.method === 'GET') {
     try {
       const ratings = await prisma.rating.findMany({
+        where: session?.user?.id
+          ? { user_id: { not: session.user.id } }
+          : undefined,
+        include: {
+          user: true,
+          book: true,
+        },
         orderBy: { created_at: 'desc' },
       })
-      const users = await prisma.user.findMany()
-      const books = await prisma.book.findMany()
 
-      const filteredRatings = ratings.filter(
-        (rating) => rating.user_id !== session?.user?.id,
-      )
-
-      const completeRatings = filteredRatings.map((rating) => {
-        const user = users.find((user) => user.id === rating.user_id)
-        const book = books.find((book) => book.id === rating.book_id)
-
-        return {
-          ...rating,
-          id: user?.id,
-          name: user?.name,
-          avatarUrl: user?.avatar_url,
-          author: book?.author,
-          coverUrl: book?.cover_url,
-          title: book?.name,
-        }
-      })
+      const completeRatings = ratings.map((rating) => ({
+        ...rating,
+        id: rating.user.id,
+        name: rating.user.name,
+        avatarUrl: rating.user.avatar_url,
+        author: rating.book.author,
+        coverUrl: rating.book.cover_url,
+        title: rating.book.name,
+      }))
 
       return res.status(200).json(completeRatings)
     } catch (error) {
@@ -43,30 +39,42 @@ export default async function handler(
   }
 
   if (req.method === 'POST') {
-    if (!session) {
+    if (!session?.user?.id) {
       return res.status(401).json({ error: 'Unauthorized' })
     }
     try {
-      const { bookId, userId, rate, description } = req.body
+      const { bookId, rate, description } = req.body as {
+        bookId?: unknown
+        rate?: unknown
+        description?: unknown
+      }
 
-      if (!bookId || !userId || !rate) {
-        return res.status(400).json({ error: 'Missing required fields' })
+      const authenticatedUserId = session.user.id
+
+      if (
+        typeof bookId !== 'string' ||
+        !bookId.trim() ||
+        typeof rate !== 'number' ||
+        !Number.isFinite(rate) ||
+        rate < 1 ||
+        rate > 5 ||
+        typeof description !== 'string'
+      ) {
+        return res
+          .status(400)
+          .json({ error: 'Invalid or missing required fields' })
       }
 
       const bookExists = await prisma.book.findUnique({ where: { id: bookId } })
-      const userExists = await prisma.user.findUnique({ where: { id: userId } })
       if (!bookExists) {
         return res.status(404).json({ error: 'Book not found' })
-      }
-      if (!userExists) {
-        return res.status(404).json({ error: 'User not found' })
       }
 
       const newRating = await prisma.rating.create({
         data: {
-          rate,
-          description,
-          user_id: userId,
+          rate: Math.round(rate),
+          description: description.trim(),
+          user_id: authenticatedUserId,
           book_id: bookId,
         },
       })

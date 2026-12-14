@@ -7,52 +7,55 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
 ) {
-  const session = await getServerSession(req, res, buildNextAuthOptions())
-  const sessionUserId = session?.user.id
-  const ratings = await prisma.rating.findMany()
-  const users = await prisma.user.findMany()
-
-  const books = await prisma.book.findMany({
-    include: {
-      categories: {
-        include: {
-          category: true,
-        },
-      },
-    },
-  })
-
-  if (req.method === 'GET') {
-    try {
-      const OwnRatingsBySessionId = ratings
-        .map((rating) => {
-          const user = users.find((user) => user.id === rating.user_id)
-          const book = books.find((book) => book.id === rating.book_id)
-
-          const categories = book?.categories
-            ? book.categories.map((cat) => cat.category.name).join(', ')
-            : ''
-
-          return {
-            ...rating,
-            id: user?.id,
-            name: user?.name,
-            avatarUrl: user?.avatar_url,
-            author: book?.author,
-            coverUrl: book?.cover_url,
-            title: book?.name,
-            categories, // Incluindo as categorias no retorno
-          }
-        })
-        .filter((rating) => rating !== null && rating.user_id === sessionUserId)
-        .reverse()
-
-      return res.status(200).json(OwnRatingsBySessionId)
-    } catch (error) {
-      console.error('Error fetching ratings:', error)
-      return res.status(500).json({ error: 'Failed to fetch ratings' })
-    }
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  return res.status(405).json({ error: 'Method not allowed' })
+  const session = await getServerSession(req, res, buildNextAuthOptions())
+  const sessionUserId = session?.user?.id
+
+  if (!sessionUserId) {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
+
+  try {
+    const ratings = await prisma.rating.findMany({
+      where: { user_id: sessionUserId },
+      include: {
+        user: true,
+        book: {
+          include: {
+            categories: {
+              include: {
+                category: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { created_at: 'desc' },
+    })
+
+    const ownRatings = ratings.map((rating) => {
+      const categories = rating.book.categories
+        .map((cat) => cat.category.name)
+        .join(', ')
+
+      return {
+        ...rating,
+        id: rating.user.id,
+        name: rating.user.name,
+        avatarUrl: rating.user.avatar_url,
+        author: rating.book.author,
+        coverUrl: rating.book.cover_url,
+        title: rating.book.name,
+        categories,
+      }
+    })
+
+    return res.status(200).json(ownRatings)
+  } catch (error) {
+    console.error('Error fetching ratings:', error)
+    return res.status(500).json({ error: 'Failed to fetch ratings' })
+  }
 }

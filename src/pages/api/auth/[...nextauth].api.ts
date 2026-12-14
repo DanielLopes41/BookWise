@@ -13,19 +13,17 @@ export function buildNextAuthOptions(): NextAuthOptions {
       GithubProvider({
         clientId: process.env.GITHUB_ID ?? '',
         clientSecret: process.env.GITHUB_SECRET ?? '',
-        allowDangerousEmailAccountLinking: true,
 
         profile: (profile) => ({
           id: profile.id.toString(),
           name: profile.name || 'Unknown',
-          email: profile.email || 'no-email@example.com',
+          email: profile.email ?? '',
           avatar_url: profile.avatar_url,
         }),
       }),
       GoogleProvider({
         clientId: process.env.GOOGLE_ID ?? '',
         clientSecret: process.env.GOOGLE_SECRET ?? '',
-        allowDangerousEmailAccountLinking: true,
         authorization: {
           params: {
             prompt: 'consent',
@@ -45,15 +43,7 @@ export function buildNextAuthOptions(): NextAuthOptions {
     ],
     callbacks: {
       async signIn({ user }) {
-        const existingUser = await prisma.user.findUnique({
-          where: { email: user.email },
-        })
-
-        if (existingUser) {
-          return true
-        }
-
-        return true
+        return Boolean(user.email)
       },
       async session({ session, user }) {
         session.user = {
