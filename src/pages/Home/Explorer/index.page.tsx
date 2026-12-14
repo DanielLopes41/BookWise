@@ -14,7 +14,7 @@ import { Binoculars } from 'phosphor-react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { BooksDialog } from './BooksDialog'
 import { CategoryButton } from './CategoryButton'
-import { api } from '@/pages/api/axios'
+import { prisma } from '@/lib/prisma'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Cookies from 'js-cookie'
@@ -190,11 +190,48 @@ export default function Explorer({ Books }: { Books: Book[] }) {
 }
 export const getStaticProps: GetStaticProps = async () => {
   try {
-    const response = await api.get('/books')
+    const booksWithRelations = await prisma.book.findMany({
+      include: {
+        ratings: {
+          include: {
+            user: true,
+          },
+        },
+        categories: {
+          include: {
+            category: true,
+          },
+        },
+      },
+    })
+
+    const formattedBooks = booksWithRelations.map((book) => ({
+      id: book.id,
+      name: book.name,
+      author: book.author,
+      summary: book.summary,
+      cover_url: book.cover_url,
+      total_pages: book.total_pages,
+      created_at: book.created_at.toISOString(),
+      categories: book.categories.map((cat) => cat.category.name),
+      ratings: book.ratings.map((rating) => ({
+        id: rating.id,
+        rate: rating.rate,
+        description: rating.description,
+        created_at: rating.created_at.toISOString(),
+        user: {
+          id: rating.user.id,
+          name: rating.user.name,
+          avatar_url: rating.user.avatar_url,
+        },
+      })),
+    }))
+
     return {
       props: {
-        Books: response.data || [],
+        Books: formattedBooks,
       },
+      revalidate: 60,
     }
   } catch (error) {
     console.error('Erro ao buscar os livros:', error)
@@ -202,6 +239,7 @@ export const getStaticProps: GetStaticProps = async () => {
       props: {
         Books: [],
       },
+      revalidate: 60,
     }
   }
 }

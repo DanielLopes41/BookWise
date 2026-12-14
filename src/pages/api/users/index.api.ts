@@ -8,8 +8,11 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   const session = await getServerSession(req, res, buildNextAuthOptions())
+  const sessionUserId = session?.user?.id
 
-  const sessionUserId = session?.user.id
+  if (!sessionUserId) {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
 
   if (req.method === 'GET') {
     try {

@@ -55,7 +55,6 @@ export function WriteComment({
   const mutation = useMutation({
     mutationFn: async () => {
       const payload = {
-        userId: session.data?.user.id,
         bookId,
         rate: starValue,
         description: TextAreaContent,
@@ -66,13 +65,11 @@ export function WriteComment({
     },
     onSuccess: () => {
       handleClearTextArea()
-      Cookies.remove('PostLimit')
-      setPostValue((state) => state - 1)
-      Cookies.set('PostLimit', `${String(postValue)}`, { expires: 1 / 24 })
-      // @ts-expect-error - Ignoring query key typing issue with invalidateQueries
-      queryClient.invalidateQueries(['ratings'])
-      // @ts-expect-error - Ignoring query key typing issue with invalidateQueries
-      queryClient.invalidateQueries(['books'])
+      const nextLimit = Math.max(0, postValue - 1)
+      setPostValue(nextLimit)
+      Cookies.set('PostLimit', String(nextLimit), { expires: 1 / 24 })
+      queryClient.invalidateQueries({ queryKey: ['ratings'] })
+      queryClient.invalidateQueries({ queryKey: ['books'] })
     },
   })
 

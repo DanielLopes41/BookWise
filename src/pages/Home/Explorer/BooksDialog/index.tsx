@@ -61,7 +61,7 @@ export function BooksDialog({
     if (!cookieValue) {
       setPostValue(0)
     }
-  }, [])
+  }, [setPostValue])
   const { data: books = [] } = useQuery<Book[]>({
     queryKey: ['books'],
     queryFn: async () => {

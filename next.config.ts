@@ -21,7 +21,6 @@ const nextConfig: NextConfig = {
 
     return config
   },
-  esmExternals: false,
 }
 
 export default nextConfig

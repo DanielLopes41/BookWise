@@ -70,6 +70,20 @@ export default async function handler(
         return res.status(404).json({ error: 'Book not found' })
       }
 
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000)
+      const recentRatingsCount = await prisma.rating.count({
+        where: {
+          user_id: authenticatedUserId,
+          created_at: { gte: oneHourAgo },
+        },
+      })
+
+      if (recentRatingsCount >= 20) {
+        return res
+          .status(429)
+          .json({ error: 'Rate limit exceeded: max 20 ratings per hour' })
+      }
+
       const newRating = await prisma.rating.create({
         data: {
           rate: Math.round(rate),
